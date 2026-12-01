@@ -7,8 +7,9 @@ graph, manages checkpoints and tracks data quality through expectations.
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
-LANDING_PATH = "/Volumes/workspace/raw/landing/transactions"
-CUSTOMERS_BRONZE = "workspace.bronze.customers"
+CATALOG = spark.conf.get("bakehouse.catalog")
+LANDING_PATH = f"/Volumes/{CATALOG}/raw/landing/transactions"
+CUSTOMERS_BRONZE = f"{CATALOG}.bronze.customers"
 
 # Quality rules for a sale. Written null-safe on purpose: every rule must be
 # TRUE for a valid row, so the quarantine can simply negate them.
