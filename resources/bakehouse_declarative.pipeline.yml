@@ -16,3 +16,5 @@ resources:
       libraries:
         - glob:
             include: ../pipelines/bakehouse_declarative/transformations/**
+      configuration:
+        bakehouse.catalog: ${var.catalog}

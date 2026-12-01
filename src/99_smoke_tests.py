@@ -42,8 +42,11 @@ CHECKS = [
         LEFT ANTI JOIN {FACT_SALES} f ON s.transaction_id = f.transaction_id"""),
 
     ("error", "revenue reconciles between silver and gold", f"""
-        SELECT CAST(ABS((SELECT COALESCE(SUM(total_price), 0) FROM {SILVER_SALES})
-                      - (SELECT COALESCE(SUM(total_price), 0) FROM {FACT_SALES})) AS BIGINT)"""),
+        SELECT CASE
+                 WHEN (SELECT COALESCE(SUM(total_price), 0) FROM {SILVER_SALES})
+                    = (SELECT COALESCE(SUM(total_price), 0) FROM {FACT_SALES})
+                 THEN 0 ELSE 1
+               END"""),
 
     ("error", "every dimension has its unknown member (-1)", f"""
         SELECT 3 - (  (SELECT COUNT(*) FROM {DIM_CUSTOMER}  WHERE customer_key  = -1)
