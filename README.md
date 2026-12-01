@@ -8,6 +8,10 @@ deployed as code with Declarative Automation Bundles.
 The same sales flow is implemented twice, **imperatively** (notebooks + Delta `MERGE`)
 and **declaratively** (Lakeflow Declarative Pipelines), and both produce identical results.
 
+**Data:** Databricks sample dataset `samples.bakehouse` (sales transactions, customers,
+franchises). `01_source_simulator` delivers it as daily files and adds realistic issues:
+updates, schema drift, invalid rows and master data changes.
+
 ---
 
 ## Architecture
@@ -90,6 +94,8 @@ erDiagram
   on the current version. Sales are linked to the customer version **valid at the time of the sale**
   (point-in-time lookup).
 - Informational primary and foreign keys document the model and are used by Genie to infer joins.
+- `valid_from` / `valid_to` use the load timestamp: master data arrives as snapshots with
+  no change date, so history is accurate to the load, not to the real change in the source.
 
 ## Key engineering decisions
 
@@ -231,6 +237,8 @@ schedule enabled); it is not deployable in Free Edition.
 - Dynamic Top N with dashboard parameters.
 - Unit tests for `src/lib` with pytest and Databricks Connect.
 - CI/CD with GitHub Actions (`bundle validate` on pull requests, `bundle deploy -t prod` on merge).
+- Re-key facts linked to the unknown member (`-1`) when late-arriving master data shows up.
+- Parameterize the catalog in the dashboard queries (currently `workspace`).
 
 ## Author
 
